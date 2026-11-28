@@ -13,7 +13,7 @@
     address in place of every trycloudflare.com address below. Edit it in the wedding_party
     project (forwarding_page/index.html), not on GitHub: the next upload replaces it.
   -->
-  <noscript><meta http-equiv="refresh" content="0; url=https://ins-forwarding-discusses-alliance.trycloudflare.com/"></noscript>
+  <noscript><meta http-equiv="refresh" content="0; url=https://strengthen-respond-chambers-lenders.trycloudflare.com/"></noscript>
   <style>
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
            box-sizing: border-box; text-align: center; line-height: 2;
@@ -24,7 +24,7 @@
 <body>
   <main>
     <p id="status">در حال باز کردن دعوت‌نامه…</p>
-    <p><a id="open" href="https://ins-forwarding-discusses-alliance.trycloudflare.com/">باز کردن دعوت‌نامه</a></p>
+    <p><a id="open" href="https://strengthen-respond-chambers-lenders.trycloudflare.com/">باز کردن دعوت‌نامه</a></p>
   </main>
   <script>
     // GitHub Pages lets phones keep this page for 10 minutes, and some keep it longer. A saved
@@ -60,6 +60,21 @@
         return address.replace(/^https:\/\//i, "").replace(/\/.*$/, "").toLowerCase();
       }
 
+      // A random number for this phone, kept here on github.io, where (unlike the site's own
+      // address) it doesn't change. The site's visit statistics use it to recognize a guest
+      // coming back. Nothing else is in it.
+      var visitor = "";
+      try {
+        visitor = localStorage.getItem("visitor") || "";
+        if (!/^[0-9a-f]{16}$/.test(visitor)) {
+          visitor = "";
+          for (var i = 0; i < 16; i++) visitor += Math.floor(Math.random() * 16).toString(16);
+          localStorage.setItem("visitor", visitor);
+        }
+      } catch (error) {
+        visitor = "";  // this browser keeps nothing: the site picks its own number
+      }
+
       function openInvitation() {
         freshAddress().then(function (address) {
           address = address || link.href;  // no fresh copy (bad connection): the one in this copy
@@ -72,7 +87,7 @@
             setTimeout(openInvitation, WAIT * 1000);
             return;
           }
-          location.replace(address);
+          location.replace(visitor ? address + "#v=" + visitor : address);
         });
       }
 
