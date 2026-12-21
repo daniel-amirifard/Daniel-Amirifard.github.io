@@ -1,98 +1,1393 @@
-<!doctype html>
-<html lang="fa" dir="rtl">
+<!doctype html><html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>محمد و مهنوش · جشن عروسی</title>
-  <meta property="og:title" content="محمد و مهنوش · جشن عروسی">
-  <meta property="og:description" content="جمعه ۴ دی ۱۴۰۵ — شما دعوت شده‌اید!">
-  <meta property="og:image" content="https://daniel-amirifard.github.io/hero.jpg">
-  <!--
-    This page forwards guests to the wedding site, whose address changes every time the
-    laptop starts a new Cloudflare tunnel. start_public.sh uploads it with the current
-    address in place of every trycloudflare.com address below. Edit it in the wedding_party
-    project (forwarding_page/index.html), not on GitHub: the next upload replaces it.
-  -->
-  <noscript><meta http-equiv="refresh" content="0; url=https://ending-marriage-flow-video.trycloudflare.com/"></noscript>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>مهنوش و محمد · جشن عروسی</title>
+  <meta name="description" content="شما به جشن عروسی مهنوش و محمد دعوت شده‌اید.">
+  <meta name="theme-color" content="#ffffff">
+  <!-- When this version was built: app2_offline.py --publish looks for it to know it's online -->
+  <meta name="generator" content="app2_offline.py 2026-12-21 07:17:55">
+
+  <!-- Link preview when the invitation is shared in WhatsApp, Telegram, etc. -->
+  <meta property="og:title" content="مهنوش و محمد · جشن عروسی">
+  <meta property="og:description" content="جمعه ۴ دی ۱۴۰۵ · تهران — شما دعوت شده‌اید!">
+  <meta property="og:image" content="https://daniel-amirifard.github.io/static/photos/preview.jpg">
+
+  <!-- Two little rings as the browser-tab icon -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Ccircle cx='25' cy='29' r='14' fill='none' stroke='%237f6064' stroke-width='4'/%3E%3Ccircle cx='39' cy='29' r='14' fill='none' stroke='%23a3868a' stroke-width='4'/%3E%3C/svg%3E">
+
+  <!-- Tells the stylesheet that JavaScript is on (used for the fade-in effects). -->
+  <script>document.documentElement.classList.add("js");</script>
+
+  <!-- Persian fonts from Google Fonts: Nastaliq for names and titles, Vazirmatn for text.
+       Without internet the page falls back to Tahoma. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500&family=Vazirmatn:wght@300;400;500;700&display=swap">
+
+  <link rel="stylesheet" href="static/style.css">
+
+  <!-- The contact card (only on this page): one round "call" button per person -->
   <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
-           box-sizing: border-box; text-align: center; line-height: 2;
-           font-family: Vazirmatn, Tahoma, sans-serif; color: #7f6064; background: #fff; }
-    a { color: #7f6064; }
+    .contact-list {
+      display: grid;
+      gap: 0.75rem;
+      max-width: 19rem;
+      margin: 0 auto;
+      padding: 0;
+      list-style: none;
+    }
+    .contact-call {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.55rem 0.55rem 0.55rem 1.25rem;  /* right-to-left: the round icon sits on the right */
+      border: 1px solid var(--color-line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--color-text);
+      text-decoration: none;
+      transition: border-color var(--dur-fast), background-color var(--dur-fast),
+                  translate var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+    }
+    .contact-call:active {
+      scale: 0.98;
+    }
+    .contact-icon {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 50%;
+      background: var(--color-rose-dark);
+      color: #fff;
+    }
+    .contact-icon svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+    .contact-text {
+      display: grid;
+      line-height: 1.6;
+    }
+    .contact-name {
+      color: var(--color-heading);
+      font-weight: 500;
+    }
+    .contact-phone {
+      color: var(--color-rose-dark);
+      font-size: 0.9375rem;
+      letter-spacing: 0.03em;
+      direction: ltr;                /* 0912 345 6789 reads left to right, also in Persian */
+      unicode-bidi: isolate;
+      text-align: right;
+    }
+    .contact-call:focus-visible {
+      outline: 2px solid var(--color-rose-dark);
+      outline-offset: 3px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .contact-call:hover {
+        border-color: var(--color-rose);
+        background: #fbf7f6;
+        translate: 0 -2px;
+        box-shadow: var(--shadow);
+      }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <p id="status">در حال باز کردن دعوت‌نامه…</p>
-    <p><a id="open" href="https://ending-marriage-flow-video.trycloudflare.com/">باز کردن دعوت‌نامه</a></p>
+
+  <!-- Small drawings used around the page. Each one is drawn once here
+       and reused with <use href="#...">. -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="sprig" viewBox="0 0 120 60">
+      <path d="M4 54C34 44 70 30 116 6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      <g fill="currentColor">
+        <path transform="translate(18 49) rotate(-100)" d="M0 0C2-6 11-7 14 0C11 7 2 6 0 0Z" opacity=".55"/>
+        <path transform="translate(31 44.5) rotate(35)" d="M0 0C2-6 11-7 14 0C11 7 2 6 0 0Z" opacity=".85"/>
+        <path transform="translate(45 39) rotate(-85)" d="M0 0C2-6 11-7 14 0C11 7 2 6 0 0Z" opacity=".8"/>
+        <path transform="translate(61 32) rotate(30)" d="M0 0C2-6 11-7 14 0C11 7 2 6 0 0Z" opacity=".55"/>
+        <path transform="translate(77 25) rotate(-80)" d="M0 0C2-6 11-7 14 0C11 7 2 6 0 0Z" opacity=".6"/>
+        <path transform="translate(95 17) rotate(20)" d="M0 0C2-6 11-7 14 0C11 7 2 6 0 0Z" opacity=".85"/>
+        <path transform="translate(106 11) rotate(-60) scale(.8)" d="M0 0C2-6 11-7 14 0C11 7 2 6 0 0Z" opacity=".75"/>
+        <path transform="translate(114 7) rotate(-27) scale(.75)" d="M0 0C2-6 11-7 14 0C11 7 2 6 0 0Z" opacity=".9"/>
+      </g>
+    </symbol>
+    <symbol id="icon-instagram" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-zoom" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M15.5 15.5 20.5 20.5M10.5 7.8v5.4M7.8 10.5h5.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24">
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    </symbol>
+    <symbol id="icon-arrow-up" viewBox="0 0 24 24">
+      <path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24">
+      <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-phone" viewBox="0 0 24 24">
+      <path d="M6.6 3.5h2.6l1.4 4.1-2 1.4a11.5 11.5 0 0 0 6.4 6.4l1.4-2 4.1 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24">
+      <rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M15.5 8.5V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    </symbol>
+    <!-- A small five-petal blossom (petal colour comes from "color") -->
+    <symbol id="blossom" viewBox="-12 -12 24 24">
+      <g fill="currentColor">
+        <ellipse cx="0" cy="-5.5" rx="3.6" ry="5.5"/>
+        <ellipse cx="0" cy="-5.5" rx="3.6" ry="5.5" transform="rotate(72)"/>
+        <ellipse cx="0" cy="-5.5" rx="3.6" ry="5.5" transform="rotate(144)"/>
+        <ellipse cx="0" cy="-5.5" rx="3.6" ry="5.5" transform="rotate(216)"/>
+        <ellipse cx="0" cy="-5.5" rx="3.6" ry="5.5" transform="rotate(288)"/>
+      </g>
+      <circle r="2.6" fill="#f1dca0"/>
+    </symbol>
+    <!-- Eucalyptus sprigs fanning out from one point (bottom left), with blossoms -->
+    <symbol id="bouquet" viewBox="0 0 220 220">
+      <g color="#8fa898">
+        <use href="#sprig" width="144" height="72" transform="translate(22 200) rotate(13) translate(-4.8 -64.8)"/>
+        <use href="#sprig" width="174" height="87" transform="translate(22 200) rotate(-7) translate(-5.8 -78.3)"/>
+        <use href="#sprig" width="180" height="90" transform="translate(22 200) rotate(-27) translate(-6 -81)"/>
+        <use href="#sprig" width="156" height="78" transform="translate(22 200) rotate(-47) translate(-5.2 -70.2)"/>
+        <use href="#sprig" width="120" height="60" transform="translate(22 200) rotate(-62) translate(-4 -54)"/>
+      </g>
+      <use href="#blossom" x="80" y="104" width="30" height="30" color="#dbe5f6"/>
+      <use href="#blossom" x="116" y="142" width="24" height="24" color="#f3f6fc"/>
+      <use href="#blossom" x="58" y="70" width="22" height="22" color="#c7d6f0"/>
+      <use href="#blossom" x="138" y="104" width="20" height="20" color="#e7edf9"/>
+      <use href="#blossom" x="44" y="128" width="26" height="26" color="#f3f6fc"/>
+    </symbol>
+  </svg>
+
+
+  <!-- OPENING SCREEN: guests tap «باز کردن دعوت‌نامه» to open the invitation.
+       Browsers only allow sound after a tap, so this tap is what lets the venue
+       video play WITH sound by itself later. -->
+    <dialog class="cover" aria-labelledby="cover-title">
+      <form class="cover-card" method="dialog">
+        <div class="ornament" aria-hidden="true">
+          <svg viewBox="0 0 120 60"><use href="#sprig"/></svg>
+          <svg viewBox="0 0 120 60"><use href="#sprig"/></svg>
+        </div>
+        <p class="cover-kicker">شما به جشن ما دعوت شده‌اید</p>
+        <p class="cover-names" id="cover-title">مهنوش <span class="amp">و</span> محمد</p>
+        <p class="cover-date">جمعه ۴ دی ۱۴۰۵</p>
+        <button class="button cover-button" type="submit">باز کردن دعوت‌نامه</button>
+        <p class="cover-hint">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>
+            <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          صدای گوشی‌تان را روشن کنید
+        </p>
+      </form>
+    </dialog>
+    <!-- Show it straight away, before the page underneath appears -->
+    <script>
+      (function () {
+        const cover = document.querySelector(".cover");
+        if (cover.showModal) cover.showModal(); else cover.remove();  // very old browsers: no opening screen
+      })();
+    </script>
+
+
+  <!-- HEADER: names on the right, menu on the left (a menu button on phones) -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="#top">مهنوش <span>و</span> محمد</a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="منو">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+          <path class="line line-1" d="M3 7h18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path class="line line-2" d="M3 12h18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path class="line line-3" d="M3 17h18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="منوی اصلی">
+        <a href="#couple" style="--n: 1">عروس و داماد</a>
+        <a href="#gallery" style="--n: 2">گالری</a>
+        <a href="#events" style="--n: 3">برنامهٔ مراسم</a>
+        <a href="#venue" style="--n: 4">محل جشن ما</a>
+        <a class="button nav-rsvp" href="#contact" style="--n: 5">تماس با ما</a>
+      </nav>
+    </div>
+    <!-- Thin line that fills up as you scroll down the page -->
+    <div class="scroll-progress" aria-hidden="true"></div>
+  </header>
+
+
+  <main id="top">
+
+    <!-- 1. HERO: names, date and countdown next to an oval photo -->
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-text">
+          <div class="ornament" aria-hidden="true">
+            <svg viewBox="0 0 120 60"><use href="#sprig"/></svg>
+            <svg viewBox="0 0 120 60"><use href="#sprig"/></svg>
+          </div>
+          <h1>مهنوش <span class="amp">و</span> محمد</h1>
+          <p class="hero-date">تاریخ یکی شدنمون: جمعه ۴ دی ۱۴۰۵</p>
+
+          
+            <div class="countdown" data-countdown="2026-12-25T18:00:00+03:30">
+              <div><span class="countdown-number" data-unit="days">۰۰</span><span class="countdown-label">روز</span></div>
+              <div><span class="countdown-number" data-unit="hours">۰۰</span><span class="countdown-label">ساعت</span></div>
+              <div><span class="countdown-number" data-unit="mins">۰۰</span><span class="countdown-label">دقیقه</span></div>
+              <div><span class="countdown-number" data-unit="secs">۰۰</span><span class="countdown-label">ثانیه</span></div>
+            </div>
+          
+
+          <a class="button hero-button" href="#contact">تماس با ما</a>
+        </div>
+
+        <div class="hero-photo">
+          <svg class="leaf leaf-top" viewBox="0 0 120 60" aria-hidden="true"><use href="#sprig"/></svg>
+          <div class="arch">
+            <img src="static/photos/hero.avif" alt="مهنوش و محمد" decoding="async" fetchpriority="high">
+          </div>
+          <svg class="leaf leaf-bottom" viewBox="0 0 120 60" aria-hidden="true"><use href="#sprig"/></svg>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 2. THE COUPLE: one of you on each side of a round photo -->
+    <section class="section couple" id="couple" aria-labelledby="couple-title">
+      <h2 class="visually-hidden" id="couple-title">عروس و داماد</h2>
+      <div class="couple-inner reveal">
+        <div class="person person-1">
+          <h3>محمد</h3>
+          <p>روز ها از راه دور برنامه ریزی کردیم برای مهم ترین شب زندگیمان تا در کنار عزیزانمان جشن کوچکی بگیریم. افتخار پذیرایی و میزبانی از شما عزیزان مایه مسرت و شادمانیست.</p>
+          
+        </div>
+
+        <div class="couple-photo">
+          <!-- Top of the page: loads straight away (while the opening screen shows), not lazily -->
+          <img src="static/photos/couple.avif" alt="مهنوش و محمد در کنار هم" decoding="async">
+        </div>
+
+        <div class="person person-2">
+          <h3>مهنوش</h3>
+          <p>با ذوق بسیار چشم انتظار حضور گرم شما در این شب هستیم. امیدواریم شبی به یاد ماندنی در کنار هم رقم بزنیم.</p>
+          
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 3. PHOTO BANNER: a poem (one line at a time), plus a play button if you added a video link -->
+    <section class="banner" aria-label="شعری که دوستش داریم">
+      <div class="banner-content reveal">
+        
+        <p class="banner-quote"><span class="poem-line" style="--i: 0">همه عمر بر ندارم سر از این خمار مستی </span><span class="poem-line" style="--i: 1"> که ، هنوز من نبودم که تو در دلم نشستی</span></p>
+        <p class="banner-by">حافظ</p>
+      </div>
+    </section>
+
+
+    <!-- 4. CAPTURED MOMENTS: every photo in static/photos/gallery/ -->
+    
+      <!-- data-load-late: this section's photos only load when the visitor scrolls near it (see 0c) -->
+      <section class="section" id="gallery" aria-labelledby="gallery-title" data-load-late>
+        <div class="section-title reveal">
+          <svg class="sprig" viewBox="0 0 120 60" aria-hidden="true"><use href="#sprig"/></svg>
+          <h2 id="gallery-title">لحظه‌های ماندگار</h2>
+          <span class="title-rule" aria-hidden="true"></span>
+        </div>
+
+        <!-- The photos drift slowly from right to left. One "set" repeats the photos until it is
+             wider than a screen; a second copy of the set follows it so the loop never shows a gap.
+             Extra copies are hidden from screen readers and the Tab key, so each photo counts once. -->
+        
+        
+        <div class="marquee reveal" style="--marquee-duration: 70s">
+          <div class="marquee-track">
+            
+              <div class="marquee-set">
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/01.avif" data-index="0">
+                    <img src="static/photos/_web/gallery/01.avif" alt="عکس ۱ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/02.avif" data-index="1">
+                    <img src="static/photos/_web/gallery/02.avif" alt="عکس ۲ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/03.avif" data-index="2">
+                    <img src="static/photos/_web/gallery/03.avif" alt="عکس ۳ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/04.avif" data-index="3">
+                    <img src="static/photos/_web/gallery/04.avif" alt="عکس ۴ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/05.avif" data-index="4">
+                    <img src="static/photos/_web/gallery/05.avif" alt="عکس ۵ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/01.avif" data-index="0" tabindex="-1" aria-hidden="true">
+                    <img src="static/photos/_web/gallery/01.avif" alt="عکس ۱ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/02.avif" data-index="1" tabindex="-1" aria-hidden="true">
+                    <img src="static/photos/_web/gallery/02.avif" alt="عکس ۲ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/03.avif" data-index="2" tabindex="-1" aria-hidden="true">
+                    <img src="static/photos/_web/gallery/03.avif" alt="عکس ۳ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/04.avif" data-index="3" tabindex="-1" aria-hidden="true">
+                    <img src="static/photos/_web/gallery/04.avif" alt="عکس ۴ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/05.avif" data-index="4" tabindex="-1" aria-hidden="true">
+                    <img src="static/photos/_web/gallery/05.avif" alt="عکس ۵ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+              </div>
+            
+              <div class="marquee-set" aria-hidden="true">
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/01.avif" data-index="0" tabindex="-1" aria-hidden="true">
+                    <img src="static/photos/_web/gallery/01.avif" alt="عکس ۱ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/02.avif" data-index="1" tabindex="-1" aria-hidden="true">
+                    <img src="static/photos/_web/gallery/02.avif" alt="عکس ۲ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/03.avif" data-index="2" tabindex="-1" aria-hidden="true">
+                    <img src="static/photos/_web/gallery/03.avif" alt="عکس ۳ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/04.avif" data-index="3" tabindex="-1" aria-hidden="true">
+                    <img src="static/photos/_web/gallery/04.avif" alt="عکس ۴ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/05.avif" data-index="4" tabindex="-1" aria-hidden="true">
+                    <img src="static/photos/_web/gallery/05.avif" alt="عکس ۵ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/01.avif" data-index="0" tabindex="-1" aria-hidden="true">
+                    <img src="static/photos/_web/gallery/01.avif" alt="عکس ۱ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/02.avif" data-index="1" tabindex="-1" aria-hidden="true">
+                    <img src="static/photos/_web/gallery/02.avif" alt="عکس ۲ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/03.avif" data-index="2" tabindex="-1" aria-hidden="true">
+                    <img src="static/photos/_web/gallery/03.avif" alt="عکس ۳ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/04.avif" data-index="3" tabindex="-1" aria-hidden="true">
+                    <img src="static/photos/_web/gallery/04.avif" alt="عکس ۴ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+                  
+                  
+                  <a class="gallery-item" href="static/photos/_web/gallery/05.avif" data-index="4" tabindex="-1" aria-hidden="true">
+                    <img src="static/photos/_web/gallery/05.avif" alt="عکس ۵ از مهنوش و محمد" loading="lazy" decoding="async">
+                    <span class="gallery-overlay" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-zoom"/></svg></span>
+                  </a>
+                
+              </div>
+            
+          </div>
+        </div>
+
+        <!-- Lets anyone stop the movement -->
+        <button class="marquee-toggle" type="button" aria-pressed="false">
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+          <span class="marquee-toggle-label">توقف حرکت</span>
+        </button>
+      </section>
+    
+
+
+    <!-- 5. WEDDING EVENTS: cards over a photo, each with a map link -->
+    <section class="events" id="events" aria-labelledby="events-title" data-load-late>
+      <div class="events-banner">
+        <div class="section-title section-title-light reveal">
+          <svg class="sprig" viewBox="0 0 120 60" aria-hidden="true"><use href="#sprig"/></svg>
+          <h2 id="events-title">برنامهٔ مراسم</h2>
+          <span class="title-rule" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="event-cards">
+        
+          <article class="event-card reveal" style="--i: 0">
+            <div class="card-media">
+              <img src="static/photos/start.avif" alt="" loading="lazy" decoding="async">
+            </div>
+            <h3>شروع مراسم</h3>
+            <p>جمعه ۴ دی ۱۴۰۵<br>ساعت ۱۹</p>
+            <p class="event-place">زمانی که دوست داریم تشریف بیارید</p>
+            
+          </article>
+        
+          <article class="event-card reveal" style="--i: 1">
+            <div class="card-media">
+              <img src="static/photos/ceremony.avif" alt="" loading="lazy" decoding="async">
+            </div>
+            <h3>مراسم عقد</h3>
+            <p>جمعه ۴ دی ۱۴۰۵<br>ساعت ۱۹.۳۰ تا ۲۰.۳۰</p>
+            <p class="event-place">منتظریم  برای این مراسم</p>
+            
+          </article>
+        
+          <article class="event-card reveal" style="--i: 2">
+            <div class="card-media">
+              <img src="static/photos/_web/dance.avif" alt="" loading="lazy" decoding="async">
+            </div>
+            <h3>موزیک و رقص</h3>
+            <p>جمعه ۴ دی ۱۴۰۵<br>ساعت۲۰.۳۰  تا۲۲ </p>
+            <p class="event-place">می رقصیم کنار هم</p>
+            
+          </article>
+        
+          <article class="event-card reveal" style="--i: 3">
+            <div class="card-media">
+              <img src="static/photos/_web/food.avif" alt="" loading="lazy" decoding="async">
+            </div>
+            <h3>صرف شام و پذیرایی</h3>
+            <p>جمعه ۴ دی ۱۴۰۵<br>ساعت ۲۲ الی ۲۳</p>
+            <p class="event-place">با کمال میل پذیرایی می شوید</p>
+            
+          </article>
+        
+      </div>
+
+      
+    </section>
+
+
+    <!-- 6a. WHERE THE PARTY IS: a video of the place, its address and a map (VENUE in app.py) -->
+    
+      <section class="section venue" id="venue" aria-labelledby="venue-title" data-load-late>
+        <div class="section-title reveal">
+          <svg class="sprig" viewBox="0 0 120 60" aria-hidden="true"><use href="#sprig"/></svg>
+          <h2 id="venue-title">محل جشن ما</h2>
+          <span class="title-rule" aria-hidden="true"></span>
+        </div>
+
+        <div class="venue-grid">
+          
+            <div class="venue-media reveal">
+              <svg class="leaf venue-leaf-1" viewBox="0 0 120 60" aria-hidden="true"><use href="#sprig"/></svg>
+              <div class="venue-frame">
+                <!-- "#t=0.1" makes phones show the first frame instead of a black box.
+                     preload="none": nothing downloads until the visitor scrolls near (see 0c). -->
+                <video class="venue-player" controls preload="none" playsinline aria-label="ویدیوی محل جشن ما">
+                  <source src="static/movies/movie1.mp4#t=0.1" type="video/mp4">
+                </video>
+                <button class="venue-play" type="button" aria-label="پخش ویدیوی محل جشن ما" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z" fill="currentColor"/></svg>
+                </button>
+                <!-- The video starts silent (browsers require that); this turns the sound on and off -->
+                <button class="venue-sound" type="button" hidden>
+                  <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>
+                    <path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                  <svg class="icon-sound" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>
+                    <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                  <span class="sound-label">پخش صدا</span>
+                </button>
+              </div>
+              <svg class="leaf venue-leaf-2" viewBox="0 0 120 60" aria-hidden="true"><use href="#sprig"/></svg>
+            </div>
+          
+
+          <div class="venue-info reveal">
+            
+            <p class="venue-address">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pin"/></svg>
+              <span>تهران فرمانیه دیباجی شمالی کوهستان هشتم کوی شعله کوی ارغوان غربی پلاک ۳۱</span>
+            </p>
+            <p class="venue-when">جمعه ۴ دی ۱۴۰۵</p>
+            <p class="venue-note">محل برگزاری دارای پارکینگ اختصاصی نمی باشد اما در همان منطقه جای پارک موجود است.</p>
+
+            <div class="venue-actions">
+              <a class="button" href="https://www.google.com/maps/search/?api=1&amp;query=35.79639738742773%2C51.469008552562755" target="_blank" rel="noopener noreferrer">مسیریابی با گوگل‌مپ</a>
+              <a class="button button-outline" href="https://waze.com/ul?ll=35.79639738742773,51.469008552562755&amp;navigate=yes" target="_blank" rel="noopener noreferrer">مسیریابی با ویز</a>
+              <!-- Shown by the script when the browser allows copying -->
+              <button class="copy-address" type="button" data-address="تهران فرمانیه دیباجی شمالی کوهستان هشتم کوی شعله کوی ارغوان غربی پلاک ۳۱" hidden>
+                <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-copy"/></svg>
+                <svg class="icon-done" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check"/></svg>
+                <span class="copy-label" aria-live="polite">کپی آدرس</span>
+              </button>
+            </div>
+
+            <div class="venue-map">
+              <iframe src="https://maps.google.com/maps?q=35.79639738742773%2C51.469008552562755&amp;z=15&amp;output=embed" title="نقشهٔ محل جشن ما" loading="lazy"
+                      referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+    
+
+
+    <!-- 6. CONTACT: who to call with a question or anything to say (CONTACTS in app2_offline.py).
+         The same oval card as the RSVP form had. Tapping a row on a phone starts the call. -->
+    
+      <section class="section rsvp contact" id="contact" aria-labelledby="contact-title">
+        <div class="rsvp-wrap">
+          <!-- Eucalyptus and blossom clusters peeking out from behind the card -->
+          <svg class="bouquet bouquet-top" viewBox="0 0 220 220" aria-hidden="true"><use href="#bouquet"/></svg>
+          <svg class="bouquet bouquet-bottom" viewBox="0 0 220 220" aria-hidden="true"><use href="#bouquet"/></svg>
+
+          <div class="rsvp-card reveal">
+            <div class="section-title">
+              <svg class="sprig" viewBox="0 0 120 60" aria-hidden="true"><use href="#sprig"/></svg>
+              <h2 id="contact-title">با ما در تماس باشید</h2>
+              <span class="title-rule" aria-hidden="true"></span>
+              <p class="rsvp-deadline">اگر سؤالی دارید یا حرفی با ما دارید، با یکی از این شماره‌ها تماس بگیرید</p>
+            </div>
+
+            <ul class="contact-list">
+              
+                <li>
+                  <a class="contact-call" href="tel:+989393028460" aria-label="تماس با محمد امیری فرد، ۰۹۳۹ ۳۰۲ ۸۴۶۰">
+                    <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-phone"/></svg></span>
+                    <span class="contact-text">
+                      <span class="contact-name">محمد امیری فرد</span>
+                      <span class="contact-phone">۰۹۳۹ ۳۰۲ ۸۴۶۰</span>
+                    </span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a class="contact-call" href="tel:+989386689319" aria-label="تماس با مهنوش یوسفی، ۰۹۳۸ ۶۶۸ ۹۳۱۹">
+                    <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-phone"/></svg></span>
+                    <span class="contact-text">
+                      <span class="contact-name">مهنوش یوسفی</span>
+                      <span class="contact-phone">۰۹۳۸ ۶۶۸ ۹۳۱۹</span>
+                    </span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a class="contact-call" href="tel:+989333152494" aria-label="تماس با علی یار احمدی، ۰۹۳۳ ۳۱۵ ۲۴۹۴">
+                    <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-phone"/></svg></span>
+                    <span class="contact-text">
+                      <span class="contact-name">علی یار احمدی</span>
+                      <span class="contact-phone">۰۹۳۳ ۳۱۵ ۲۴۹۴</span>
+                    </span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a class="contact-call" href="tel:+989192194044" aria-label="تماس با سعید شاهوردی، ۰۹۱۹ ۲۱۹ ۴۰۴۴">
+                    <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-phone"/></svg></span>
+                    <span class="contact-text">
+                      <span class="contact-name">سعید شاهوردی</span>
+                      <span class="contact-phone">۰۹۱۹ ۲۱۹ ۴۰۴۴</span>
+                    </span>
+                  </a>
+                </li>
+              
+            </ul>
+          </div>
+        </div>
+      </section>
+    
+
+
   </main>
+
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <svg class="sprig" viewBox="0 0 120 60" aria-hidden="true"><use href="#sprig"/></svg>
+    <p class="footer-names">مهنوش <span>و</span> محمد</p>
+    <p>جمعه ۴ دی ۱۴۰۵ · تهران</p>
+  </footer>
+
+
+  <!-- Round "back to top" button that appears after scrolling down -->
+  <a class="to-top" href="#top" aria-label="بازگشت به بالای صفحه">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow-up"/></svg>
+  </a>
+
+
+  <!-- Pop-up photo viewer for the gallery, with a magnifying glass.
+       In right-to-left, "previous" sits on the right and "next" on the left. -->
+  <dialog class="lightbox" id="lightbox" aria-label="نمایش عکس">
+    <div class="lightbox-toolbar">
+      <button class="lightbox-btn lightbox-close" type="button" aria-label="بستن">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"/></svg>
+      </button>
+      <button class="lightbox-btn lightbox-magnify" type="button" aria-pressed="false" aria-label="ذره‌بین">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-zoom"/></svg>
+      </button>
+    </div>
+    <button class="lightbox-btn lightbox-nav lightbox-prev" type="button" aria-label="عکس قبلی">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron"/></svg>
+    </button>
+    <figure class="lightbox-figure">
+      <img alt="" draggable="false">
+      <span class="lightbox-spinner" aria-hidden="true"></span>
+    </figure>
+    <button class="lightbox-btn lightbox-nav lightbox-next" type="button" aria-label="عکس بعدی">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron"/></svg>
+    </button>
+    <p class="lightbox-caption">
+      <span class="lightbox-count"></span>
+      <span class="lightbox-hint"></span>
+    </p>
+    <div class="loupe" aria-hidden="true"></div>
+  </dialog>
+
+  <!-- Pop-up video player (only if you added a video link) -->
+  
+
+
   <script>
-    // GitHub Pages lets phones keep this page for 10 minutes, and some keep it longer. A saved
-    // copy holds the address from when it was saved, which may no longer work. So the address
-    // is taken from a fresh copy of this page, downloaded right now.
-    (function () {
-      var ADDRESS = /https:\/\/[-a-z0-9]+\.trycloudflare\.com/i;  // what a tunnel address looks like
-      var WAIT = 15;  // seconds to wait before trying an address that didn't answer
-      var link = document.getElementById("open");
-      var status = document.getElementById("status");
+    // ---- 0. Shared settings ----
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const hasMouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-      // The site sends guests back here with ?from=<its address> when that address doesn't work.
-      var from = (location.search.match(/[?&]from=([^&#]*)/) || [])[1];
-      from = from ? decodeURIComponent(from).toLowerCase() : "";
+    // How fast things slide. These are measured in real time, so they are the same on
+    // every phone and computer (fast screens don't make anything move faster).
+    const GALLERY_SPEED = 35;         // gallery strip: pixels per second
+    const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";  // quick start, gentle stop: for things arriving
+    const EASE_IN = "cubic-bezier(0.55, 0, 1, 0.45)";   // gentle start, quick end: for things leaving
+    const header = document.querySelector(".site-header");
+    // Persian digits, swapped one by one (some phone browsers, e.g. inside Telegram or
+    // WhatsApp, ignore the "fa-IR" number format and would show 0-9 instead).
+    const toPersian = function (number) {
+      return String(number).replace(/[0-9]/g, function (digit) { return "۰۱۲۳۴۵۶۷۸۹"[digit]; });
+    };
 
-      if (!window.fetch || !window.Promise) {  // a very old browser: use the address in this copy
-        location.replace(link.href);
+    // Plays an animation, unless the visitor asked their device for less motion.
+    function animate(element, keyframes, options) {
+      if (reduceMotion.matches || !element || !element.animate) return null;
+      return element.animate(keyframes, options);
+    }
+
+
+    // ---- 0b. Opening screen: one tap opens the invitation ----
+    // Browsers only let a video play with sound once the visitor has tapped the page.
+    // This tap counts, so the venue video (6c) can later start WITH sound by itself.
+    const cover = document.querySelector(".cover");
+    if (cover) {
+      let opened = false;
+      const openInvitation = function () {
+        if (opened) return;
+        opened = true;
+        cover.classList.add("is-leaving");  // the hero's own animations start now
+        const leaving = animate(cover, [
+          { opacity: 1, transform: "none" },
+          { opacity: 0, transform: "translateY(-3%)" },
+        ], { duration: 700, easing: EASE_IN, fill: "forwards" });
+        const finish = function () {
+          cover.close();
+          cover.remove();
+        };
+        if (leaving) leaving.finished.then(finish, finish); else finish();
+      };
+      cover.querySelector(".cover-button").addEventListener("click", function (event) {
+        event.preventDefault();  // we close it ourselves, after the fade
+        openInvitation();
+      });
+      cover.addEventListener("cancel", function (event) {  // the Esc key
+        event.preventDefault();
+        openInvitation();
+      });
+    }
+
+
+    // ---- 0c. Photos and videos further down load as the visitor scrolls towards them ----
+    // The top of the page (hero, couple, poem banner) loads straight away, while the opening
+    // screen shows. Each section marked data-load-late starts loading about one screen
+    // before it comes into view, all its photos together (so slider photos don't pop in).
+    const lateSections = document.querySelectorAll("[data-load-late]");
+    const loadSection = function (section) {
+      section.classList.add("is-near");  // CSS background photos (the events banner)
+      section.querySelectorAll('img[loading="lazy"], iframe[loading="lazy"]').forEach(function (item) {
+        item.loading = "eager";
+      });
+      section.querySelectorAll('video[preload="none"]').forEach(function (video) {
+        video.preload = "metadata";      // just enough to show its first frame
+      });
+    };
+    if ("IntersectionObserver" in window) {
+      const loader = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          loader.unobserve(entry.target);
+          loadSection(entry.target);
+        });
+      }, { rootMargin: "0px 0px 100% 0px" });  // "near" = within one screen below
+      lateSections.forEach(function (section) { loader.observe(section); });
+    } else {
+      lateSections.forEach(loadSection);
+    }
+    // The gallery comes right after the top of the page: start loading it as soon as the
+    // top photos are done, so its first photos are already there when the visitor arrives.
+    window.addEventListener("load", function () {
+      const gallery = document.getElementById("gallery");
+      if (gallery) loadSection(gallery);
+    });
+
+
+    // ---- 1. Phone menu: open and close it with the menu button ----
+    const menuButton = document.querySelector(".menu-toggle");
+
+    function setMenu(open) {
+      menuButton.setAttribute("aria-expanded", String(open));
+      header.classList.toggle("menu-open", open);
+    }
+    menuButton.addEventListener("click", function () {
+      setMenu(menuButton.getAttribute("aria-expanded") !== "true");
+    });
+    document.querySelectorAll(".site-nav a").forEach(function (link) {
+      link.addEventListener("click", function () { setMenu(false); });
+    });
+
+
+    // ---- 2. While scrolling: header shadow, progress line, "back to top" button ----
+    const progressBar = document.querySelector(".scroll-progress");
+    const toTop = document.querySelector(".to-top");
+    let scrollQueued = false;
+
+    function updateOnScroll() {
+      scrollQueued = false;
+      const y = window.scrollY;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      header.classList.toggle("scrolled", y > 10);
+      progressBar.style.transform = "scaleX(" + (maxScroll > 0 ? Math.min(1, y / maxScroll) : 0) + ")";
+      toTop.classList.toggle("is-visible", y > window.innerHeight * 0.9);
+    }
+    window.addEventListener("scroll", function () {
+      if (!scrollQueued) {  // update at most once per screen refresh
+        scrollQueued = true;
+        requestAnimationFrame(updateOnScroll);
+      }
+    }, { passive: true });
+    updateOnScroll();
+
+    toTop.addEventListener("click", function (event) {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduceMotion.matches ? "auto" : "smooth" });
+    });
+
+
+    // ---- 3. Menu highlights the section you are reading ----
+    const navLinks = Array.from(document.querySelectorAll('.site-nav a:not(.nav-rsvp)'));
+    if ("IntersectionObserver" in window) {
+      const spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          navLinks.forEach(function (link) {
+            const active = link.getAttribute("href") === "#" + entry.target.id;
+            link.classList.toggle("is-active", active);
+            if (active) link.setAttribute("aria-current", "location");
+            else link.removeAttribute("aria-current");
+          });
+        });
+      }, { rootMargin: "-45% 0px -50% 0px" });  // "reading" = crossing the middle of the screen
+      document.querySelectorAll(".hero, #couple, #gallery, #events, #venue, #contact").forEach(function (section) {
+        spy.observe(section);
+      });
+    }
+
+
+    // ---- 4. Countdown to the wedding (Persian digits, each number ticks in) ----
+    const countdown = document.querySelector("[data-countdown]");
+    if (countdown) {
+      const weddingTime = new Date(countdown.dataset.countdown).getTime();
+      const show = function (unit, value) {
+        const number = countdown.querySelector('[data-unit="' + unit + '"]');
+        const text = toPersian(String(value).padStart(2, "0"));  // e.g. 7 -> ۰۷
+        if (number.textContent === text) return;
+        number.textContent = text;
+        animate(number, [
+          { opacity: 0.15, transform: "translateY(-35%)" },
+          { opacity: 1, transform: "none" },
+        ], { duration: 450, easing: EASE_OUT });
+      };
+      const tick = function () {
+        const left = Math.max(0, weddingTime - Date.now());  // stops at zero on the day
+        show("days", Math.floor(left / 86400000));
+        show("hours", Math.floor(left / 3600000) % 24);
+        show("mins", Math.floor(left / 60000) % 60);
+        show("secs", Math.floor(left / 1000) % 60);
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+
+    // ---- 5. Magnifying glass ----
+    // A round lens that follows the mouse (or finger) and shows the photo bigger.
+    function placeLoupe(loupe, img, event, zoom) {
+      const box = img.getBoundingClientRect();
+      const inside = event.clientX >= box.left && event.clientX <= box.right &&
+                     event.clientY >= box.top && event.clientY <= box.bottom;
+      if (!inside || !img.naturalWidth) {
+        loupe.classList.remove("is-visible");
         return;
       }
-
-      // The address in a fresh copy of this page. cache "no-store" and the unique ?v= keep the
-      // phone from answering with the copy it saved before. No answer within 6 seconds: null.
-      function freshAddress() {
-        var download = fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" })
-          .then(function (response) { return response.ok ? response.text() : ""; })
-          .then(function (page) { var found = page.match(ADDRESS); return found ? found[0] + "/" : null; })
-          .catch(function () { return null; });
-        var tooSlow = new Promise(function (done) { setTimeout(function () { done(null); }, 6000); });
-        return Promise.race([download, tooSlow]);
+      // Where the picture is really drawn inside the <img> box
+      // ("cover" crops the photo to fill the box, "contain" fits all of it).
+      const fit = getComputedStyle(img).objectFit;
+      let drawnWidth = box.width;
+      let drawnHeight = box.height;
+      if (fit === "cover" || fit === "contain") {
+        const pick = fit === "cover" ? Math.max : Math.min;
+        const scale = pick(box.width / img.naturalWidth, box.height / img.naturalHeight);
+        drawnWidth = img.naturalWidth * scale;
+        drawnHeight = img.naturalHeight * scale;
       }
+      const x = event.clientX - box.left - (box.width - drawnWidth) / 2;
+      const y = event.clientY - box.top - (box.height - drawnHeight) / 2;
+      const size = loupe.offsetWidth;
+      const lift = event.pointerType === "touch" ? size * 0.8 : 0;  // keep the lens above the finger
 
-      function hostOf(address) {
-        return address.replace(/^https:\/\//i, "").replace(/\/.*$/, "").toLowerCase();
-      }
+      loupe.style.backgroundImage = 'url("' + (img.currentSrc || img.src) + '")';
+      loupe.style.backgroundSize = (drawnWidth * zoom) + "px " + (drawnHeight * zoom) + "px";
+      loupe.style.backgroundPosition = (size / 2 - x * zoom) + "px " + (size / 2 - y * zoom) + "px";
+      loupe.style.translate = (event.clientX - size / 2) + "px " + (event.clientY - size / 2 - lift) + "px";
+      loupe.classList.add("is-visible");
+    }
 
-      // A random number for this phone, kept here on github.io, where (unlike the site's own
-      // address) it doesn't change. The site's visit statistics use it to recognize a guest
-      // coming back. Nothing else is in it.
-      var visitor = "";
-      try {
-        visitor = localStorage.getItem("visitor") || "";
-        if (!/^[0-9a-f]{16}$/.test(visitor)) {
-          visitor = "";
-          for (var i = 0; i < 16; i++) visitor += Math.floor(Math.random() * 16).toString(16);
-          localStorage.setItem("visitor", visitor);
+
+    // ---- 6. Gallery photo viewer: opens from the tapped photo, swipe, magnifier ----
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImage = lightbox.querySelector(".lightbox-figure img");
+    const lightboxCount = lightbox.querySelector(".lightbox-count");
+    const lightboxHint = lightbox.querySelector(".lightbox-hint");
+    const lightboxLoupe = lightbox.querySelector(".loupe");
+    const magnifyButton = lightbox.querySelector(".lightbox-magnify");
+    const galleryStrip = document.querySelector(".marquee");
+    const galleryItems = Array.from(document.querySelectorAll(".gallery-item"));
+    // The strip shows each photo several times; the viewer needs each photo only once.
+    const photos = [];
+    galleryItems.forEach(function (item) {
+      const index = Number(item.dataset.index);
+      // img: the viewer shows the same file the strip already loaded (AVIF, or the JPG on older phones)
+      if (!photos[index]) photos[index] = { href: item.href, img: item.querySelector("img"), alt: item.querySelector("img").alt };
+    });
+    let current = 0;
+    let loadCount = 0;
+    let closing = false;
+    let loupeOn = false;
+    let loupeZoom = 2.5;
+    let swipeStart = null;
+
+    function setPhoto(i, from) {
+      current = (i + photos.length) % photos.length;  // wraps around at the ends
+      const photo = photos[current];
+      const thisLoad = ++loadCount;
+      lightboxLoupe.classList.remove("is-visible");
+      lightbox.classList.add("is-loading");
+      lightboxImage.src = fileOf(photo);
+      lightboxImage.alt = photo.alt;
+      lightboxCount.textContent = toPersian(current + 1) + " از " + toPersian(photos.length);
+      const ready = lightboxImage.decode ? lightboxImage.decode() : Promise.resolve();
+      ready.catch(function () {}).then(function () {
+        if (thisLoad !== loadCount) return;  // the visitor already moved on to another photo
+        lightbox.classList.remove("is-loading");
+        if (from) {
+          animate(lightboxImage, [
+            { opacity: 0, transform: "translateX(" + from + "px)" },
+            { opacity: 1, transform: "none" },
+          ], { duration: 360, easing: EASE_OUT });
         }
-      } catch (error) {
-        visitor = "";  // this browser keeps nothing: the site picks its own number
-      }
+      });
+      // Start loading the neighbours so moving to them feels instant.
+      [current + 1, current - 1].forEach(function (n) {
+        new Image().src = fileOf(photos[(n + photos.length) % photos.length]);
+      });
+    }
 
-      function openInvitation() {
-        freshAddress().then(function (address) {
-          address = address || link.href;  // no fresh copy (bad connection): the one in this copy
-          link.href = address;
-          if (from && hostOf(address) === from) {
-            // The guest was just sent back from this very address: it doesn't answer right now
-            // (the laptop may be restarting the site or the tunnel). Wait, then try again.
-            status.textContent = "دعوت‌نامه چند لحظه در دسترس نیست. چند ثانیه دیگر دوباره امتحان کنید";
-            from = "";
-            setTimeout(openInvitation, WAIT * 1000);
-            return;
+    // The file the browser picked for this photo (AVIF, or the JPG on older phones).
+    function fileOf(photo) {
+      return photo.img.currentSrc || photo.href;
+    }
+
+    // Of all the copies of a photo in the moving strip, the one nearest the middle of the screen.
+    function thumbnailFor(index) {
+      let best = null;
+      let bestDistance = Infinity;
+      galleryItems.forEach(function (item) {
+        if (Number(item.dataset.index) !== index) return;
+        const box = item.getBoundingClientRect();
+        const onScreen = box.right > 0 && box.left < window.innerWidth && box.bottom > 0 && box.top < window.innerHeight;
+        const distance = Math.abs(box.left + box.width / 2 - window.innerWidth / 2);
+        if (onScreen && distance < bestDistance) {
+          best = item;
+          bestDistance = distance;
+        }
+      });
+      return best;
+    }
+
+    // Grows the big photo out of its thumbnail (or shrinks it back when closing).
+    // If that photo isn't on screen, it simply grows or shrinks in place.
+    function zoomFromThumbnail(opening, item) {
+      const big = lightboxImage.getBoundingClientRect();
+      if (!big.width) return;
+      let shift = "scale(0.92)";
+      if (item) {
+        const thumb = item.querySelector("img").getBoundingClientRect();
+        shift = "translate(" + (thumb.left + thumb.width / 2 - (big.left + big.width / 2)) + "px, " +
+                (thumb.top + thumb.height / 2 - (big.top + big.height / 2)) + "px) scale(" + (thumb.width / big.width) + ")";
+      }
+      const frames = [{ transform: shift, opacity: item ? 0.5 : 0 }, { transform: "none", opacity: 1 }];
+      animate(lightboxImage, opening ? frames : frames.reverse(), {
+        duration: opening ? 450 : 280,                 // leaving is quicker than arriving
+        easing: opening ? EASE_OUT : EASE_IN,
+        fill: opening ? "none" : "forwards",
+      });
+    }
+
+    function openLightbox(i, item) {
+      if (galleryStrip) galleryStrip.classList.add("is-held");  // the strip waits while a photo is open
+      setPhoto(i, 0);
+      lightbox.showModal();
+      setLoupe(hasMouse);  // with a mouse the magnifier is on straight away
+      const ready = lightboxImage.decode ? lightboxImage.decode() : Promise.resolve();
+      ready.catch(function () {}).then(function () { zoomFromThumbnail(true, item); });
+    }
+
+    function closeLightbox() {
+      if (!lightbox.open || closing) return;
+      closing = true;
+      lightboxLoupe.classList.remove("is-visible");
+      lightbox.classList.add("is-closing");
+      zoomFromThumbnail(false, thumbnailFor(current));
+      setTimeout(function () {
+        lightbox.close();
+        lightbox.classList.remove("is-closing");
+        if (galleryStrip) galleryStrip.classList.remove("is-held");
+        lightboxImage.getAnimations().forEach(function (anim) { anim.cancel(); });
+        closing = false;
+      }, reduceMotion.matches ? 0 : 280);
+    }
+
+    function setLoupe(on) {
+      loupeOn = on;
+      magnifyButton.setAttribute("aria-pressed", String(on));
+      lightbox.classList.toggle("is-magnifying", on);
+      if (!on) lightboxLoupe.classList.remove("is-visible");
+      if (hasMouse) {
+        lightboxHint.textContent = on
+          ? "نشانگر را روی عکس ببرید · با چرخ ماوس، بزرگ‌نمایی را کم و زیاد کنید"
+          : "برای بزرگ‌نمایی، ذره‌بین را روشن کنید";
+      } else {
+        lightboxHint.textContent = on
+          ? "انگشت‌تان را روی عکس بکشید"
+          : "برای عکس بعدی بکشید · برای بزرگ‌نمایی، ذره‌بین را بزنید";
+      }
+    }
+
+    if (photos.length) {
+      galleryItems.forEach(function (item) {
+        item.addEventListener("click", function (event) {
+          event.preventDefault();
+          openLightbox(Number(item.dataset.index), item);
+        });
+      });
+
+      const goPrevious = function () { setPhoto(current - 1, 48); };  // comes in from the right
+      const goNext = function () { setPhoto(current + 1, -48); };     // comes in from the left
+      lightbox.querySelector(".lightbox-prev").addEventListener("click", goPrevious);
+      lightbox.querySelector(".lightbox-next").addEventListener("click", goNext);
+      lightbox.querySelector(".lightbox-close").addEventListener("click", closeLightbox);
+      magnifyButton.addEventListener("click", function () { setLoupe(!loupeOn); });
+
+      lightbox.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowLeft") goNext();       // right to left: left = next
+        if (event.key === "ArrowRight") goPrevious();
+      });
+      lightbox.addEventListener("cancel", function (event) {  // the Esc key
+        event.preventDefault();
+        closeLightbox();
+      });
+      lightbox.addEventListener("click", function (event) {   // the dark area around the photo
+        if (event.target === lightbox) closeLightbox();
+      });
+
+      // Mouse and finger on the big photo: magnifier, or swipe to change photo.
+      lightboxImage.addEventListener("pointerdown", function (event) {
+        if (event.pointerType === "mouse") return;
+        if (loupeOn) {
+          try {
+            lightboxImage.setPointerCapture(event.pointerId);  // keep following the finger
+          } catch (error) { /* the finger already lifted: nothing to follow */ }
+          placeLoupe(lightboxLoupe, lightboxImage, event, loupeZoom);
+        } else {
+          swipeStart = { x: event.clientX, y: event.clientY };
+        }
+      });
+      lightboxImage.addEventListener("pointermove", function (event) {
+        if (loupeOn && (event.pointerType === "mouse" || event.buttons)) {
+          placeLoupe(lightboxLoupe, lightboxImage, event, loupeZoom);
+        }
+      });
+      lightboxImage.addEventListener("pointerup", function (event) {
+        if (swipeStart) {
+          const dx = event.clientX - swipeStart.x;
+          const dy = event.clientY - swipeStart.y;
+          swipeStart = null;
+          // A sideways swipe. Right to left: swiping right brings the next photo.
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx > 0) goNext(); else goPrevious();
           }
-          location.replace(visitor ? address + "#v=" + visitor : address);
+        }
+        if (event.pointerType !== "mouse") lightboxLoupe.classList.remove("is-visible");
+      });
+      ["pointerleave", "pointercancel"].forEach(function (type) {
+        lightboxImage.addEventListener(type, function () {
+          swipeStart = null;
+          lightboxLoupe.classList.remove("is-visible");
+        });
+      });
+      lightboxImage.addEventListener("wheel", function (event) {  // mouse wheel changes how much it zooms
+        if (!loupeOn) return;
+        event.preventDefault();
+        loupeZoom = Math.min(4, Math.max(1.5, loupeZoom + (event.deltaY < 0 ? 0.25 : -0.25)));
+        placeLoupe(lightboxLoupe, lightboxImage, event, loupeZoom);
+      }, { passive: false });
+    }
+
+
+    // ---- 6b. The moving gallery strip ----
+    if (galleryStrip) {
+      const drift = galleryStrip.querySelector(".marquee-track").getAnimations()[0];  // the CSS drift
+      let speed = 1;
+      let speedFrame = 0;
+
+      // The same pace on every screen: GALLERY_SPEED pixels per second. The time for one
+      // loop follows from how wide the photos are here (they are wider on bigger screens).
+      const stripTrack = galleryStrip.querySelector(".marquee-track");
+      const firstSet = galleryStrip.querySelector(".marquee-set");
+      let pacedWidth = 0;
+      const setPace = function () {
+        const width = firstSet.offsetWidth;  // one loop = one set of photos
+        if (!drift || !width || width === pacedWidth) return;
+        pacedWidth = width;
+        const seconds = width / GALLERY_SPEED;
+        const progress = drift.effect.getComputedTiming().progress || 0;  // keep its place in the loop
+        stripTrack.style.animationDuration = seconds + "s";
+        getComputedStyle(stripTrack).animationDuration;  // apply the new length right away
+        drift.currentTime = progress * seconds * 1000;
+      };
+      setPace();
+      window.addEventListener("resize", setPace);  // e.g. the phone is turned sideways
+
+      // First glance: the strip stands still on its first photo until it is on screen and
+      // its first photos are ready, shows them for a moment, then starts drifting gently.
+      if (drift) {
+        drift.currentTime = 0;
+        drift.playbackRate = speed = 0;
+        const firstPhotos = Array.from(firstSet.querySelectorAll("img")).slice(0, 3);
+        const photosReady = Promise.race([
+          Promise.all(firstPhotos.map(function (img) {
+            return img.decode ? img.decode().catch(function () {}) : Promise.resolve();
+          })),
+          new Promise(function (resolve) { setTimeout(resolve, 8000); }),  // slow connection: don't wait for ever
+        ]);
+        const seen = new Promise(function (resolve) {
+          if (!("IntersectionObserver" in window)) return resolve();
+          const watcher = new IntersectionObserver(function (entries) {
+            if (!entries[0].isIntersecting) return;
+            watcher.disconnect();
+            resolve();
+          }, { threshold: 0.4 });
+          watcher.observe(galleryStrip);
+        });
+        Promise.all([photosReady, seen]).then(function () {
+          setTimeout(function () { if (speed === 0 && !mouseOverStrip) glideTo(1); }, 2500);
         });
       }
 
-      openInvitation();
-    })();
+      // Glide to a new speed instead of stopping dead (0 = still, 1 = normal speed).
+      // Measured in real time, so it feels the same on every screen.
+      const glideTo = function (target) {
+        cancelAnimationFrame(speedFrame);
+        let before = performance.now();
+        const step = function (now) {
+          const passed = Math.min(100, now - before);
+          before = now;
+          speed += (target - speed) * (1 - Math.exp(-passed / 300));
+          if (Math.abs(target - speed) < 0.01) speed = target;
+          drift.playbackRate = speed;
+          if (speed !== target) speedFrame = requestAnimationFrame(step);
+        };
+        speedFrame = requestAnimationFrame(step);
+      };
+      let mouseOverStrip = false;
+      if (drift && hasMouse) {  // the strip slows to a stop under the mouse
+        galleryStrip.addEventListener("pointerenter", function () { mouseOverStrip = true; glideTo(0); });
+        galleryStrip.addEventListener("pointerleave", function () { mouseOverStrip = false; glideTo(1); });
+      }
+
+      // Pause / play button
+      const stripToggle = document.querySelector(".marquee-toggle");
+      const stripToggleLabel = stripToggle.querySelector(".marquee-toggle-label");
+      stripToggle.addEventListener("click", function () {
+        const paused = galleryStrip.classList.toggle("is-paused");
+        stripToggle.setAttribute("aria-pressed", String(paused));
+        stripToggleLabel.textContent = paused ? "ادامهٔ حرکت" : "توقف حرکت";
+      });
+
+      // Nothing moves while the strip is off screen (saves battery on phones).
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          galleryStrip.classList.toggle("is-offscreen", !entries[0].isIntersecting);
+        }).observe(galleryStrip);
+      }
+    }
+
+
+    // ---- 6c. Venue video: plays by itself, with sound, when you reach it ----
+    // Browsers only allow sound once the visitor has tapped or clicked somewhere on
+    // the page; the opening screen (0b) takes care of that. As a backup, if the browser
+    // still says no, it plays silently and the sound comes on at the next tap or click.
+    const venueVideo = document.querySelector(".venue-player");
+    const venuePlay = document.querySelector(".venue-play");
+    const venueSound = document.querySelector(".venue-sound");
+    if (venueVideo && venuePlay) {
+      let pausedByVisitor = false;  // they pressed pause: don't restart it on them
+      let pausingOurselves = false;
+      let mutedByVisitor = false;   // they pressed «بی‌صدا»: keep it silent
+      let waitingForTap = false;    // playing silently until the first tap or click
+
+      venueVideo.controls = false;   // our round play button until it starts
+      venueVideo.loop = true;
+      venuePlay.hidden = false;
+
+      const startVideo = function () {
+        venueVideo.muted = mutedByVisitor;  // sound on, unless they turned it off
+        venueVideo.play().catch(function () {
+          if (venueVideo.muted) {             // even silent playing refused (e.g. power saving)
+            venuePlay.hidden = false;
+            return;
+          }
+          // Sound isn't allowed yet: play silently until the first tap or click.
+          venueVideo.muted = true;
+          waitingForTap = true;
+          venueVideo.play().catch(function () { venuePlay.hidden = false; });
+        });
+      };
+
+      // The first tap, click or key press anywhere on the page turns the sound on.
+      const soundOnFirstTap = function (event) {
+        if (!waitingForTap || mutedByVisitor) return;
+        if (venueSound && venueSound.contains(event.target)) return;  // the sound button does its own thing
+        waitingForTap = false;
+        venueVideo.muted = false;
+      };
+      ["pointerup", "touchend", "keydown"].forEach(function (type) {
+        document.addEventListener(type, soundOnFirstTap, { passive: true });
+      });
+      venuePlay.addEventListener("click", function () {
+        pausedByVisitor = false;
+        startVideo();
+      });
+      venueVideo.addEventListener("click", function () { if (!venueVideo.controls) startVideo(); });
+      // Not for visitors who asked for less motion, or whose phone is saving data.
+      const savingData = navigator.connection && navigator.connection.saveData;
+      const autoPlays = "IntersectionObserver" in window && !reduceMotion.matches && !savingData;
+
+      // The opening-screen tap (0b) is enough for Chrome and Firefox. Safari (and every
+      // browser on iPhone/iPad) also wants the video itself started inside a tap, so there
+      // it is started and stopped right then. Elsewhere the video stays unloaded until near.
+      let unlocking = false;  // ignore the play/pause events that this causes
+      const coverButton = document.querySelector(".cover-button");
+      const isSafari = navigator.vendor === "Apple Computer, Inc.";
+      if (coverButton && autoPlays && isSafari) {
+        coverButton.addEventListener("click", function () {
+          unlocking = true;
+          venueVideo.muted = false;
+          const started = venueVideo.play();
+          venueVideo.pause();
+          const neverStarted = function () { unlocking = false; };  // so no "pause" event will come
+          if (!started) neverStarted();
+          else started.catch(function (error) { if (error.name !== "AbortError") neverStarted(); });
+        });
+      }
+
+      venueVideo.addEventListener("play", function () {
+        if (unlocking) return;
+        venuePlay.hidden = true;
+        venueVideo.controls = true;  // pause, volume and full screen from here on
+        if (venueSound) venueSound.hidden = false;
+      });
+      venueVideo.addEventListener("pause", function () {
+        if (unlocking) {  // the tap's quick start-and-stop is over
+          unlocking = false;
+          return;
+        }
+        if (!pausingOurselves) pausedByVisitor = true;
+        pausingOurselves = false;
+      });
+
+      // Sound on / off
+      if (venueSound) {
+        const soundLabel = venueSound.querySelector(".sound-label");
+        const showSound = function () {
+          venueSound.classList.toggle("is-on", !venueVideo.muted);
+          soundLabel.textContent = venueVideo.muted ? "پخش صدا" : "بی‌صدا";
+        };
+        venueSound.addEventListener("click", function () {
+          venueVideo.muted = !venueVideo.muted;
+          mutedByVisitor = venueVideo.muted;  // remember their choice
+          waitingForTap = false;
+        });
+        venueVideo.addEventListener("volumechange", showSound);
+        showSound();
+      }
+
+      // Start when at least half of the video is on screen; pause when it scrolls away.
+      if (autoPlays) {
+        new IntersectionObserver(function (entries) {
+          if (entries[0].isIntersecting) {
+            if (!pausedByVisitor) startVideo();
+          } else if (!venueVideo.paused) {
+            pausingOurselves = true;
+            venueVideo.pause();
+          }
+        }, { threshold: 0.5 }).observe(venueVideo);
+      }
+    }
+
+    // Copying needs a secure page (https, or this computer); otherwise the button stays hidden.
+    const copyButton = document.querySelector(".copy-address");
+    if (copyButton && navigator.clipboard && window.isSecureContext) {
+      const copyLabel = copyButton.querySelector(".copy-label");
+      copyButton.hidden = false;
+      copyButton.addEventListener("click", function () {
+        navigator.clipboard.writeText(copyButton.dataset.address).then(function () {
+          copyButton.classList.add("is-done");
+          copyLabel.textContent = "کپی شد";
+          setTimeout(function () {
+            copyButton.classList.remove("is-done");
+            copyLabel.textContent = "کپی آدرس";
+          }, 2200);
+        });
+      });
+    }
+
+
+    // ---- 7. Video pop-up ----
+    const playButton = document.querySelector(".play-button");
+    const videoDialog = document.getElementById("video-dialog");
+    if (playButton && videoDialog) {
+      const videoFrame = videoDialog.querySelector("iframe");
+      playButton.addEventListener("click", function () {
+        videoFrame.src = playButton.dataset.video;
+        videoDialog.showModal();
+      });
+      // Clearing the address stops the video when the pop-up closes.
+      videoDialog.addEventListener("close", function () { videoFrame.src = ""; });
+      videoDialog.addEventListener("click", function (event) {
+        if (event.target === videoDialog) videoDialog.close();
+      });
+    }
+
+
+
+    // ---- 12. Gently fade sections in as they scroll into view ----
+    const revealItems = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      revealItems.forEach(function (item) { observer.observe(item); });
+    } else {
+      revealItems.forEach(function (item) { item.classList.add("is-visible"); });
+    }
   </script>
 </body>
 </html>
